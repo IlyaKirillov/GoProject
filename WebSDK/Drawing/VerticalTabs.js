@@ -1,5 +1,5 @@
 /**
- * Copyright 2015 the HtmlGoBoard project authors.
+ * Copyright 2015-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov

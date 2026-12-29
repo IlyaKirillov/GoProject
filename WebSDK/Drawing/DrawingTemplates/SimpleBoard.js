@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Copyright 2021 the HtmlGoBoard project authors.
+ * Copyright 2021-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov

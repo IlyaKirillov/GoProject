@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Copyright 2014 the HtmlGoBoard project authors.
+ * Copyright 2014-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov
@@ -1641,24 +1641,24 @@ CDrawing.prototype.SetShowNavigationMap = function(isShow)
 		{
 			if (!isShow)
 			{
-				let oCaTControl = this.Controls.CaT;
+				var oCaTControl = this.Controls.CaT;
 				oCaTControl.Bounds.SetParams(0, 0, 1000, 1000, false, false, false, false, -1, -1);
 				oCaTControl.Anchor = (g_anchor_top | g_anchor_left | g_anchor_right | g_anchor_bottom);
 				oCaTControl.HtmlElement.style.background = "rgb(217, 217, 217)";
 
-				let oNavigatorControl = this.Controls.Navigator;
+				var oNavigatorControl = this.Controls.Navigator;
 				oNavigatorControl.Bounds.SetParams(0, 1000, 1000, 1000, false, false, false, false, -1, -1);
 				oNavigatorControl.Anchor = (g_anchor_top | g_anchor_left | g_anchor_right | g_anchor_bottom);
 				oNavigatorControl.HtmlElement.style.display = "none";
 			}
 			else
 			{
-				let oCaTControl = this.Controls.CaT;
+				var oCaTControl = this.Controls.CaT;
 				oCaTControl.Bounds.SetParams(0, 0, 1000, 500, false, false, false, false, -1, -1);
 				oCaTControl.Anchor = (g_anchor_top | g_anchor_left | g_anchor_right | g_anchor_bottom);
 				oCaTControl.HtmlElement.style.background = "rgb(217, 217, 217)";
 
-				let oNavigatorControl = this.Controls.Navigator;
+				var oNavigatorControl = this.Controls.Navigator;
 				oNavigatorControl.Bounds.SetParams(0, 500, 1000, 1000, false, false, false, false, -1, -1);
 				oNavigatorControl.Anchor = (g_anchor_top | g_anchor_left | g_anchor_right | g_anchor_bottom);
 				oNavigatorControl.HtmlElement.style.display = "block";

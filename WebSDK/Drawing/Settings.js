@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Copyright 2021 the HtmlGoBoard project authors.
+ * Copyright 2021-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov
@@ -9,14 +9,14 @@
  * Time     0:02
  */
 
-const ESettingsNavigatorLabels = {
+var ESettingsNavigatorLabels = {
 	Empty                     : 0,
 	MoveNumbers               : 1,
 	MoveNumbersCurrentVariant : 2,
 	MoveCoordinates           : 3
 };
 
-const ESettingsLoadShowVariants = {
+var ESettingsLoadShowVariants = {
 	None     : 0,
 	Curr     : 1,
 	Next     : 2,

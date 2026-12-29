@@ -1,5 +1,5 @@
 /**
- * Copyright 2014 the HtmlGoBoard project authors.
+ * Copyright 2014-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov
@@ -1396,17 +1396,8 @@ CGibReader.prototype.private_ReadGameTree = function()
 };
 CGibReader.prototype.private_ParseNodeLine = function(sLine)
 {
-    var aResult = [];
-    var nPos = -1;
-
-    var sLeftLine = sLine;
-    while (-1 !== (nPos = sLeftLine.indexOf(" ")))
-    {
-        aResult.push(sLeftLine.substr(0, nPos));
-        sLeftLine = sLeftLine.substr(nPos + 1);
-    }
-
-    return aResult;
+    // У последней координаты хода STO может не быть завершающего пробела.
+    return sLine.match(/\S+/g) || [];
 };
 CGibReader.prototype.private_ParseValue = function(sValue)
 {

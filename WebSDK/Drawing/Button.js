@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Copyright 2014 the HtmlGoBoard project authors.
+ * Copyright 2014-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov
@@ -1932,49 +1932,49 @@ function CDrawingButtonToolbarCustomize(oDrawing, oMultiLevelToolbar)
 	this.m_oMainNavigationCheckElement = this.private_CreateListItem(
 		oList,
 		sMainNavigation,
-		() => oDrawing.ToggleMultiLevelToolbarMainNavigation(),
+		function(){return oDrawing.ToggleMultiLevelToolbarMainNavigation()},
 		g_oGlobalSettings.IsMultiLevelToolbarMainNavigation()
 	);
 
 	this.m_oTreeNavigationCheckElement = this.private_CreateListItem(
 		oList,
 		sTreeNavigation,
-		() => oDrawing.ToggleMultiLevelToolbarTreeNavigation(),
+		function(){return oDrawing.ToggleMultiLevelToolbarTreeNavigation()},
 		g_oGlobalSettings.IsMultiLevelToolbarTreeNavigation()
 	);
 
 	this.m_oGeneralCheckElement = this.private_CreateListItem(
 		oList,
 		sGeneralToolbar,
-		() => oDrawing.ToggleMultiLevelToolbarGeneral(),
+		function(){return oDrawing.ToggleMultiLevelToolbarGeneral()},
 		g_oGlobalSettings.IsMultiLevelToolbarGeneral()
 	);
 
 	this.m_oAutoPlayCheckElement = this.private_CreateListItem(
 		oList,
 		sAutoplay,
-		() => oDrawing.ToggleMultiLevelToolbarAutoPlay(),
+		function(){return oDrawing.ToggleMultiLevelToolbarAutoPlay()},
 		g_oGlobalSettings.IsMultiLevelToolbarAutoPlay()
 	);
 
 	this.m_oTimelineCheckElement = this.private_CreateListItem(
 		oList,
 		sTimeline,
-		() => oDrawing.ToggleMultiLevelToolbarTimeline(),
+		function(){return oDrawing.ToggleMultiLevelToolbarTimeline()},
 		g_oGlobalSettings.IsMultiLevelToolbarTimeline()
 	);
 
 	this.m_oNavigationMapElement = this.private_CreateListItem(
 		oList,
 		sNavigationMap,
-		() => oDrawing.ToggleMultiLevelToolbarNavigationMap(),
+		function(){return oDrawing.ToggleMultiLevelToolbarNavigationMap()},
 		g_oGlobalSettings.IsMultiLevelToolbarNavigationMap()
 	);
 
 	this.m_oKifuModeCheckElement = this.private_CreateListItem(
 		oList,
 		sKifuMode,
-		() => oDrawing.ToggleMultiLevelToolbarKifuMode(),
+		function(){return oDrawing.ToggleMultiLevelToolbarKifuMode()},
 		g_oGlobalSettings.IsMultiLevelToolbarKifuMode()
 	);
 

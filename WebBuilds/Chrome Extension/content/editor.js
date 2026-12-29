@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Copyright 2014 the HtmlGoBoard project authors.
+ * Copyright 2014-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov
@@ -9,7 +9,7 @@
  * Time     13:05
  */
 
-var sFilePath  = location.search.split('file=')[1];
+var sFilePath  = null;
 var oGameTree  = null;
 var bFreshLoad = true;
 
@@ -40,66 +40,122 @@ function LoadFromCache()
     BodyFocus();
 }
 
-function FreshLoad()
+function ShowLoadError()
 {
-    var sExt = sFilePath.split('.').pop().toLowerCase();
-    var rawFile = new XMLHttpRequest();
-    rawFile.open("GET", sFilePath, false);
-    rawFile.onreadystatechange = function ()
-    {
-        if(rawFile.readyState === 4)
-        {
-            if(rawFile.status === 200 || rawFile.status == 0)
-            {
-                var sFileText = rawFile.responseText;
-                GoBoardApi.Load_Sgf(oGameTree, sFileText, null, null, sExt);
-                document.title = GoBoardApi.Get_MatchName(oGameTree);
-            }
-        }
-    };
-    rawFile.send(null);
+    document.getElementById("loadError").hidden = false;
+}
 
+async function FreshLoad(readFile, sExt)
+{
     document.getElementById("divCachedFile").style.display = "none";
-    document.getElementById("idBlurDiv").style.display = "none";
-    BodyFocus();
+    document.getElementById("idBlurDiv").style.display = "block";
+    document.getElementById("divId").inert = true;
+    try
+    {
+        const text = await readFile();
+        if (!text || (sExt === "sgf" && !/^\s*\(\s*;/.test(text)))
+            throw new Error("Invalid game file");
+
+        GoBoardApi.Load_Sgf(oGameTree, text, null, null, sExt);
+        document.title = GoBoardApi.Get_MatchName(oGameTree);
+    }
+    catch
+    {
+        ShowLoadError();
+    }
+    finally
+    {
+        document.getElementById("idBlurDiv").style.display = "none";
+        document.getElementById("divId").inert = false;
+        BodyFocus();
+    }
+}
+
+function OpenGame(key, sExt, readFile)
+{
+    sFilePath = key;
+    if (GetCachesFiles()?.[key])
+    {
+        document.getElementById("idButtonFreshLoad").onclick = () => FreshLoad(readFile, sExt);
+        document.getElementById("divCachedFile").style.display = "block";
+        document.getElementById("idBlurDiv").style.display = "block";
+    }
+    else
+        FreshLoad(readFile, sExt);
+}
+
+function OpenGameURL(source)
+{
+    if (!URL.canParse(source))
+        return ShowLoadError();
+
+    const url = new URL(source);
+    const remote = url.protocol === "https:" || url.protocol === "http:";
+    // A download can name the file in the query, or identify SGF only by Content-Type.
+    const name = remote ? url.pathname + url.search : url.pathname;
+    const extension = /\.(sgf|ngf|gib)(?:[?&]|$)/i.exec(name)?.[1].toLowerCase();
+    if (url.username || url.password || (!remote && (url.protocol !== "file:" || !extension)))
+        return ShowLoadError();
+
+    OpenGame(url.href, extension || "sgf", async () => {
+        const response = await fetch(url, {signal: AbortSignal.timeout(30000)});
+        if (!response.ok)
+            throw new Error("Could not read the game");
+        return response.text();
+    });
+}
+
+async function OpenChromeOSFile({files})
+{
+    // With multiple-clients ChromeOS launches one editor per selected file.
+    if (!files?.length)
+        return;
+
+    try
+    {
+        const file = await files[0].getFile();
+        const key = "chromeos:" + file.name + ":" + file.size + ":" + file.lastModified;
+        OpenGame(key, file.name.split(".").pop().toLowerCase(), () => file.text());
+    }
+    catch
+    {
+        ShowLoadError();
+    }
 }
 
 function OnDocumentReady()
 {
     document.getElementById("divId").onfocus             = BodyFocus;
     document.getElementById("idButtonCacheLoad").onclick = LoadFromCache;
-    document.getElementById("idButtonFreshLoad").onclick = FreshLoad;
+    document.getElementById("dismissError").onclick = () => {
+        document.getElementById("loadError").hidden = true;
+        BodyFocus();
+    };
 
     oGameTree = GoBoardApi.Create_GameTree();
-    GoBoardApi.Set_Sound(oGameTree, "http://webgoboard.net/Sound");
+    GoBoardApi.Set_Sound(oGameTree, "Sound");
+    // The SDK also registers sounds for online play. Load only clips used by the board.
+    for (const sound of document.querySelectorAll("audio"))
+        sound.preload = "none";
     GoBoardApi.Create_BoardCommentsButtonsNavigator(oGameTree, "divId");
 
-    var oFilesInfo = GetCachesFiles();
-    if (sFilePath && "" !== sFilePath)
-    {
-        sFilePath = decodeURIComponent(sFilePath);
-        if (oFilesInfo && oFilesInfo[sFilePath])
-        {
-            document.getElementById("divCachedFile").style.display = "block";
-            document.getElementById("idBlurDiv").style.display = "block";
-        }
-        else
-        {
-            FreshLoad();
-        }
-    }
-    else
-    {
-        if (oFilesInfo && oFilesInfo["default"])
-        {
-            GoBoardApi.Load_Sgf(oGameTree, oFilesInfo["default"].File, null, oFilesInfo["default"].MoveRef);
-        }
-    }
+    // Redirects use a raw fragment. Keep supporting previously bookmarked ?file= links.
+    const source = location.hash.startsWith("#file=") ? location.hash.slice(6)
+        : new URLSearchParams(location.search).get("file");
+    if (source)
+        return OpenGameURL(source);
+
+    if (window.launchQueue)
+        window.launchQueue.setConsumer(OpenChromeOSFile);
+
+    const cached = GetCachesFiles()?.default;
+    if (cached)
+        GoBoardApi.Load_Sgf(oGameTree, cached.File, null, cached.MoveRef);
 }
 
 function OnDocumentClose()
 {
-    if (true === bFreshLoad && true !== GoBoardApi.Is_Modified(oGameTree))
+    if (!oGameTree || (bFreshLoad && !GoBoardApi.Is_Modified(oGameTree)))
         return;
 
     var oFilesInfo = GetCachesFiles();

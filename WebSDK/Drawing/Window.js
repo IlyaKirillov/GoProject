@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Copyright 2014 the HtmlGoBoard project authors.
+ * Copyright 2014-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov
@@ -2022,7 +2022,7 @@ CDrawingAboutWindow.prototype.private_InitAboutPage = function(oDiv)
     oString                  = document.createElement("div");
     oString.style.paddingTop = "30px";
     oDivMainPart.appendChild(oString);
-    Common.Set_InnerTextToElement(oString, "© Ilya Kirillov, 2014-2021. All rights reserved.");
+    Common.Set_InnerTextToElement(oString, "© Ilya Kirillov, 2014-2027. All rights reserved.");
 };
 CDrawingAboutWindow.prototype.private_InitKeyBoardShortcutsPage = function(oDiv, oPr)
 {

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Copyright 2014 the HtmlGoBoard project authors.
+ * Copyright 2014-2027 the HtmlGoBoard project authors.
  * All rights reserved.
  * Project  WebSDK
  * Author   Ilya Kirillov
@@ -9,113 +9,61 @@
  * Time     13:05
  */
 
+const editor = chrome.runtime.getURL('content/editor.html');
+const fileSuffix = '\\.(sgf|gib|ngf)([?&#].*)?$';
+const sgfTypes = ['application/x-go-sgf', 'application/x-sgf'];
+const downloadTypes = ['application/octet-stream', 'text/plain'];
 
-function Get_EditorURL(sFileUrl)
-{
-    if (sFileUrl)
-        return chrome.extension.getURL('content/editor.html') + '?file=' + encodeURIComponent(sFileUrl);
-    else
-        return chrome.extension.getURL('content/editor.html');
-}
-
-function Get_HeaderFromHeaders(aHeaders, sHeaderName)
-{
-    for (var nIndex = 0, nCount = aHeaders.length; nIndex < nCount; nIndex++)
-    {
-        var oHeader = aHeaders[nIndex];
-        if (oHeader.name.toLowerCase() === sHeaderName)
-            return oHeader;
-    }
-
-    return null;
-}
-
-function Is_SgfFile(oDetails)
-{
-    var oHeader = Get_HeaderFromHeaders(oDetails.responseHeaders, 'content-type');
-    if (oHeader)
-    {
-        var sHeaderValue = oHeader.value.toLowerCase().split(';',1)[0].trim();
-        return ((sHeaderValue === 'application/x-go-sgf' || (sHeaderValue === 'application/octet-stream' && oDetails.url.toLowerCase().indexOf('.sgf') > 0)) ? true : false);
-    }
-}
-
-chrome.webRequest.onHeadersReceived.addListener(
-    function(oDetails)
-    {
-        if ('GET' !== oDetails.method)
-        {
-            // Don't intercept POST requests until http://crbug.com/104058 is fixed.
-            return;
-        }
-
-        if (!Is_SgfFile(oDetails))
-        {
-            return;
-        }
-
-        var oUrl = Get_EditorURL(oDetails.url);
-
-        if ('main_frame' === oDetails.type)
-            return { redirectUrl: oUrl };
-        else
-        {
-            // В IFrame открываем в параллельной вкладке доску и не блокируем IFrame
-            chrome.tabs.create({url: oUrl});
-        }
-    },
-    {
-        urls: [
-            '<all_urls>'
-        ],
-        types: ['main_frame', 'sub_frame']
-    },
-    ['blocking','responseHeaders']
-);
-
-chrome.webRequest.onBeforeRequest.addListener(
-    function(oDetails)
-    {
-        var oUrl = Get_EditorURL(oDetails.url);
-        return { redirectUrl: oUrl };
-    },
-    {
-        urls:
-        [
-            'ftp://*/*.sgf',
-            'ftp://*/*.SGF',
-            'ftp://*/*.gib',
-            'ftp://*/*.GIB',
-            'ftp://*/*.ngf',
-            'ftp://*/*.NGF'
-        ],
-        types: ['main_frame']
-    },
-    ['blocking']
-);
-
-chrome.webRequest.onBeforeRequest.addListener(
-    function(oDetails)
-    {
-        var oUrl = Get_EditorURL(oDetails.url);
-        return { redirectUrl: oUrl };
-    },
-    {
-        urls:
-        [
-            'file://*/*.sgf',
-            'file://*/*.SGF',
-            'file://*/*.gib',
-            'file://*/*.GIB',
-            'file://*/*.ngf',
-            'file://*/*.NGF'
-        ],
-        types: ['main_frame']
-    },
-    ['blocking']
-);
-
-chrome.browserAction.onClicked.addListener(function()
-{
-    chrome.tabs.create({url: Get_EditorURL()});
+chrome.action.onClicked.addListener(() => {
+    chrome.tabs.create({url: editor});
 });
+
+function contentTypes(types) {
+    return [{
+        header: 'content-type',
+        values: types.flatMap(type => [type, type + ';*'])
+    }];
+}
+
+// Dynamic rules survive worker shutdown and use the ID of this installation.
+// Keep the original URL intact, including escaped characters and query parameters.
+chrome.runtime.onInstalled.addListener(async () => {
+    const conditions = [
+        {regexFilter: '^file://.+' + fileSuffix},
+        {
+            regexFilter: '^https?://.+$',
+            requestMethods: ['get'],
+            responseHeaders: contentTypes(sgfTypes)
+        },
+        {
+            regexFilter: '^https?://.+' + fileSuffix,
+            requestMethods: ['get'],
+            responseHeaders: contentTypes(downloadTypes)
+        }
+    ];
+    const rules = conditions.map((condition, index) => ({
+        id: index + 1,
+        action: {
+            type: 'redirect',
+            redirect: {regexSubstitution: editor + '#file=\\0'}
+        },
+        condition: {...condition, resourceTypes: ['main_frame'], isUrlFilterCaseSensitive: false}
+    }));
+
+    await chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: rules.map(rule => rule.id),
+        addRules: rules
+    });
+});
+
+// Let embedded downloads proceed in the frame and open the board in a new tab.
+const gameFile = new RegExp(fileSuffix, 'i');
+chrome.webRequest.onHeadersReceived.addListener(details => {
+    if (details.method !== 'GET' || details.statusCode !== 200)
+        return;
+
+    const header = details.responseHeaders.find(h => h.name.toLowerCase() === 'content-type');
+    const type = header?.value?.split(';', 1)[0].trim().toLowerCase();
+    if (sgfTypes.includes(type) || (downloadTypes.includes(type) && gameFile.test(details.url)))
+        chrome.tabs.create({url: editor + '#file=' + details.url});
+}, {urls: ['http://*/*', 'https://*/*'], types: ['sub_frame']}, ['responseHeaders']);

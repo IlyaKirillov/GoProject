@@ -1,36 +1,41 @@
 {
-    "manifest_version": 2,
-
-    "background"     : {"page": "fileHandler.html"},
-
-    "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
-
-    "description": "Uses HTML5 to edit SGF files directly in the browser. Pls report issues to https://github.com/IlyaKirillov/GoProject/issues",
-
-    "browser_action":
-    {
-        "default_icon":
-        {
+    "manifest_version": 3,
+    "name": "Web Go Board",
+    "version": "0.10.13",
+    "minimum_chrome_version": "128",
+    "description": "Open, review and edit Go (Baduk) games in SGF, GIB and NGF format directly in your browser.",
+    "icons": {
+        "16": "content/icon16.png",
+        "48": "content/icon48.png",
+        "128": "content/icon128.png"
+    },
+    "background": {
+        "service_worker": "fileHandler.js"
+    },
+    "action": {
+        "default_icon": {
             "19": "content/icon19.png",
             "38": "content/icon38.png"
         },
         "default_title": "Web Go Board"
     },
-
-    "file_browser_handlers":
-        [{
-            "default_title" : "Open with Web Go Board",
-            "file_filters"  : [ "filesystem:*.sgf", "filesystem:*.gib", "filesystem:*.ngf" ],
-            "id"            : "open-in-WebGoBoard"
-        }],
-
     "incognito": "split",
-
-    "name"       : "Web Go Board",
-    "version"    : "0.10.11",
-
-    "mime_types": [ "application/x-go-sgf" ],
-
-    "permissions": [ "fileBrowserHandler", "webRequest", "webRequestBlocking", "\u003Call_urls>", "tabs", "webNavigation", "storage" ],
-    "web_accessible_resources": [ "getFrameId", "content/editor.html", "http:/*", "https:/*", "ftp:/*", "file:/*", "chrome-extension:/*", "filesystem:/*", "drive:*" ]
+    "permissions": ["declarativeNetRequestWithHostAccess", "webRequest"],
+    "host_permissions": ["http://*/*", "https://*/*", "file:///*"],
+    "web_accessible_resources": [{
+        "resources": ["content/editor.html"],
+        "matches": ["http://*/*", "https://*/*", "file:///*"]
+    }],
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'none'; frame-ancestors 'none'"
+    },
+    "file_handlers": [{
+        "name": "Open with Web Go Board",
+        "action": "/content/editor.html",
+        "accept": {
+            "application/x-go-sgf": [".sgf"],
+            "application/octet-stream": [".gib", ".ngf"]
+        },
+        "launch_type": "multiple-clients"
+    }]
 }
